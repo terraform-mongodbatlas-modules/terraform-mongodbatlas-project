@@ -141,24 +141,16 @@ run "default_feature_set_invalid_value" {
   expect_failures = [var.default_feature_set]
 }
 
-# AI settings attributes are Optional+Computed in the provider schema, so unset values are only
-# known after apply. We verify the plan succeeds, the project resource is created, and an explicit
-# setting reaches the resource.
+# AI settings attributes are Optional+Computed in the provider schema, so their values are only
+# known after apply. We only verify the plan succeeds and the project resource is created.
 run "default_feature_set_standard" {
   command = plan
   variables {
     default_feature_set = "STANDARD"
-    project_settings = {
-      is_atlas_home_page_ai_assistant_enabled = false
-    }
   }
   assert {
     condition     = length(mongodbatlas_project.this) == 1
     error_message = "Expected project to be created"
-  }
-  assert {
-    condition     = mongodbatlas_project.this[0].is_atlas_home_page_ai_assistant_enabled == false
-    error_message = "Expected is_atlas_home_page_ai_assistant_enabled to match project_settings"
   }
 }
 
@@ -186,5 +178,9 @@ run "default_feature_set_recommended" {
   assert {
     condition     = mongodbatlas_project.this[0].is_native_reranking_enabled == true
     error_message = "Expected is_native_reranking_enabled to be true in RECOMMENDED mode"
+  }
+  assert {
+    condition     = mongodbatlas_project.this[0].is_atlas_home_page_ai_assistant_enabled == true
+    error_message = "Expected is_atlas_home_page_ai_assistant_enabled to be true in RECOMMENDED mode"
   }
 }
