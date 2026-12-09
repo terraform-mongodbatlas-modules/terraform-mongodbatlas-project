@@ -63,6 +63,16 @@ run "reference_mode_complete" {
         }
       ]
     }
+    metric_integration = {
+      custom = [
+        {
+          metric_selection        = ["MONGODB_METRICS"]
+          aggregation_temporality = "CUMULATIVE"
+          endpoint                = "https://otel.example.com/v1/metrics"
+          headers                 = [{ name = "Authorization", value = "Bearer token" }]
+        }
+      ]
+    }
     backup_compliance_policy = {
       authorized_email           = "security@example.com"
       authorized_user_first_name = "Jane"
@@ -88,6 +98,10 @@ run "reference_mode_complete" {
   assert {
     condition     = length(module.log_integration) == 1
     error_message = "Expected log_integration submodule to be instantiated"
+  }
+  assert {
+    condition     = length(module.metric_integration) == 1
+    error_message = "Expected metric_integration submodule to be instantiated"
   }
   assert {
     condition     = length(module.backup_compliance_policy) == 1

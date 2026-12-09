@@ -40,6 +40,10 @@ tables:
         feature: Log Integration
         name: Log Integration with Datadog, Splunk, and OTel
         description: The Log Integration example exports Atlas logs to Datadog, Splunk, and an OpenTelemetry collector.
+      - folder_name: metric_integration
+        feature: Metric Integration
+        name: Metric Integration with Datadog and Custom OTLP Endpoints
+        description: The Metric Integration example exports Atlas metrics to Datadog and to custom OpenTelemetry (OTLP) endpoints, one that authenticates with a header and one that authenticates with OAuth 2.0.
       - folder_name: all_enabled
         feature: All Features Enabled
         name: All Features Enabled

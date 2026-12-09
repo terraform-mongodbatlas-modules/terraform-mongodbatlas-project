@@ -23,6 +23,11 @@ output "log_integration" {
   value       = length(module.log_integration) > 0 ? module.log_integration[0].log_integration : []
 }
 
+output "metric_integration" {
+  description = "Metric integration IDs, provider types, and metric selections. `jwks_uri` is set only for integrations that use OAuth with the PRIVATE_KEY_JWT client authentication method."
+  value       = length(module.metric_integration) > 0 ? module.metric_integration[0].metric_integration : []
+}
+
 output "backup_compliance_policy_items" {
   description = "Effective backup compliance policy items."
   value       = length(module.backup_compliance_policy) > 0 ? module.backup_compliance_policy[0].policy_items : []

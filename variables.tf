@@ -317,3 +317,91 @@ variable "log_integration" {
   })
   default = null
 }
+
+variable "metric_integration" {
+  description = <<-EOT
+    Metric integration configuration for exporting Atlas metrics to Datadog, Dynatrace, New Relic, and/or custom OpenTelemetry (OTLP) endpoints.
+
+    Each list entry creates one `mongodbatlas_metric_integration` resource for the provider of the corresponding list.
+    Atlas allows at most two `custom` integrations and one each of `datadog`, `dynatrace`, and `new_relic` per project.
+
+    Fields required on every entry:
+    - `metric_selection`: metric categories to export - valid values: ATLAS_STREAM_PROCESSING, DB_STATS, HARDWARE_METRICS, MONGODB_METRICS, QUERY_SHAPE_INSIGHTS, SEARCH_METRICS, SHARDING_METRICS.
+    - `aggregation_temporality`: DELTA or CUMULATIVE. `datadog` accepts only DELTA.
+    - `endpoint`: HTTPS URL of the OTLP metrics endpoint.
+
+    Authentication:
+    - `datadog`, `dynatrace`, `new_relic`: `headers` (sensitive) with exactly one header.
+    - `custom`: either `headers` (sensitive, max 10 headers and 2 KB) or `oauth`, not both.
+
+    `oauth` fields:
+    - `client_auth_method` (CLIENT_SECRET or PRIVATE_KEY_JWT), `client_id`, and `token_endpoint` are required.
+    - `client_secret` (sensitive) is required for CLIENT_SECRET and rejected for PRIVATE_KEY_JWT.
+    - `scopes` and `token_request_params` are optional.
+    - For PRIVATE_KEY_JWT, register the `jwks_uri` returned in the `metric_integration` output with your identity provider.
+  EOT
+  type = object({
+    custom = optional(list(object({
+      metric_selection        = set(string)
+      aggregation_temporality = string
+      endpoint                = string
+      headers                 = optional(list(object({ name = string, value = string })))
+      oauth = optional(object({
+        client_auth_method   = string
+        client_id            = string
+        token_endpoint       = string
+        client_secret        = optional(string)
+        scopes               = optional(set(string))
+        token_request_params = optional(map(string))
+      }))
+    })))
+    datadog = optional(list(object({
+      metric_selection        = set(string)
+      aggregation_temporality = string
+      endpoint                = string
+      headers                 = list(object({ name = string, value = string }))
+    })))
+    dynatrace = optional(list(object({
+      metric_selection        = set(string)
+      aggregation_temporality = string
+      endpoint                = string
+      headers                 = list(object({ name = string, value = string }))
+    })))
+    new_relic = optional(list(object({
+      metric_selection        = set(string)
+      aggregation_temporality = string
+      endpoint                = string
+      headers                 = list(object({ name = string, value = string }))
+    })))
+  })
+  default = null
+
+  validation {
+    condition     = length(coalesce(try(var.metric_integration.custom, null), [])) <= 2
+    error_message = "metric_integration.custom: at most two entries are allowed, the Atlas limit per project."
+  }
+
+  validation {
+    condition = alltrue([
+      for provider in ["datadog", "dynatrace", "new_relic"] :
+      length(coalesce(try(var.metric_integration[provider], null), [])) <= 1
+    ])
+    error_message = "metric_integration: datadog, dynatrace, and new_relic allow at most one entry each, the Atlas limit per project."
+  }
+
+  validation {
+    condition = alltrue([
+      for entry in coalesce(try(var.metric_integration.custom, null), []) :
+      (length(coalesce(entry.headers, [])) > 0) != (entry.oauth != null)
+    ])
+    error_message = "metric_integration.custom: each entry must set either headers or oauth, not both."
+  }
+
+  validation {
+    condition = alltrue([
+      for entry in coalesce(try(var.metric_integration.datadog, null), []) :
+      entry.aggregation_temporality == "DELTA"
+    ])
+    error_message = "metric_integration.datadog: aggregation_temporality must be DELTA."
+  }
+}

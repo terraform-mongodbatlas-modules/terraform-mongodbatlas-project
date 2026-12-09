@@ -67,6 +67,15 @@ locals {
   log_integration_otel    = var.log_integration != null ? coalesce(var.log_integration.otel, []) : []
   log_integration_enabled = length(local.log_integration_datadog) > 0 || length(local.log_integration_splunk) > 0 || length(local.log_integration_otel) > 0
 
+  # try() instead of null checks and coalesce(): those mark the whole list as sensitive when an entry
+  # holds a sensitive header value or client secret, which hides every attribute in the plan and
+  # makes the metric_integration output sensitive. The submodule turns null lists into empty lists.
+  metric_integration_custom    = try(var.metric_integration.custom, null)
+  metric_integration_datadog   = try(var.metric_integration.datadog, null)
+  metric_integration_dynatrace = try(var.metric_integration.dynatrace, null)
+  metric_integration_new_relic = try(var.metric_integration.new_relic, null)
+  metric_integration_enabled   = try(length(local.metric_integration_custom), 0) > 0 || try(length(local.metric_integration_datadog), 0) > 0 || try(length(local.metric_integration_dynatrace), 0) > 0 || try(length(local.metric_integration_new_relic), 0) > 0
+
   bcp_enabled = var.backup_compliance_policy != null
 }
 
@@ -114,4 +123,15 @@ module "log_integration" {
   datadog    = local.log_integration_datadog
   splunk     = local.log_integration_splunk
   otel       = local.log_integration_otel
+}
+
+module "metric_integration" {
+  source = "./modules/metric_integration"
+  count  = local.metric_integration_enabled ? 1 : 0
+
+  project_id = local.project_id
+  custom     = local.metric_integration_custom
+  datadog    = local.metric_integration_datadog
+  dynatrace  = local.metric_integration_dynatrace
+  new_relic  = local.metric_integration_new_relic
 }

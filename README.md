@@ -1,6 +1,6 @@
 # MongoDB Atlas Project Terraform Module
 
-Use this Terraform module to create and manage MongoDB Atlas projects with configurable settings, access controls, backup compliance policies, and log integrations. The module includes recommended defaults based on MongoDB best practices. This module is officially maintained by MongoDB. For questions, open a support request or a [GitHub issue](https://github.com/terraform-mongodbatlas-modules/terraform-mongodbatlas-project/issues).
+Use this Terraform module to create and manage MongoDB Atlas projects with configurable settings, access controls, backup compliance policies, and log and metric integrations. The module includes recommended defaults based on MongoDB best practices. This module is officially maintained by MongoDB. For questions, open a support request or a [GitHub issue](https://github.com/terraform-mongodbatlas-modules/terraform-mongodbatlas-project/issues).
 
 <!-- BEGIN_TOC -->
 <!-- @generated
@@ -19,6 +19,7 @@ Run 'just gen-readme' to regenerate. -->
 - [IP Access List](#ip-access-list)
 - [Backup Compliance Policy](#backup-compliance-policy)
 - [Log Integration](#log-integration)
+- [Metric Integration](#metric-integration)
 - [Optional Variables](#optional-variables)
 - [Outputs](#outputs)
 - [FAQ](#faq)
@@ -50,6 +51,7 @@ Basic Project Setup | [Basic Project with Settings and Limits](./examples/basic)
 Production Baseline | [Production Secure Baseline with Maintenance Window](./examples/prod_secure_baseline)
 Alert Configuration | [Alert Configuration for a Module-managed Project](./examples/alerts)
 Log Integration | [Log Integration with Datadog, Splunk, and OTel](./examples/log_integration)
+Metric Integration | [Metric Integration with Datadog and Custom OTLP Endpoints](./examples/metric_integration)
 All Features Enabled | [All Features Enabled](./examples/all_enabled)
 All Features Disabled | [All Features Disabled](./examples/all_disabled)
 Cluster Destruction with BCP | [Cluster Destruction with Backup Compliance Policy (BCP)](./examples/bcp_cluster_destroy)
@@ -67,13 +69,13 @@ The following requirements are needed by this module:
 
 - <a name="requirement_terraform"></a> [terraform](https://developer.hashicorp.com/terraform/install) (>= 1.10)
 
-- <a name="requirement_mongodbatlas"></a> [mongodbatlas](https://registry.terraform.io/providers/mongodb/mongodbatlas/latest/docs) (~> 2.15)
+- <a name="requirement_mongodbatlas"></a> [mongodbatlas](https://registry.terraform.io/providers/mongodb/mongodbatlas/latest/docs) (~> 2.20)
 
 ## Providers
 
 The following providers are used by this module:
 
-- <a name="provider_mongodbatlas"></a> [mongodbatlas](https://registry.terraform.io/providers/mongodb/mongodbatlas/latest/docs) (~> 2.15)
+- <a name="provider_mongodbatlas"></a> [mongodbatlas](https://registry.terraform.io/providers/mongodb/mongodbatlas/latest/docs) (~> 2.20)
 
 ## Resources
 
@@ -92,7 +94,7 @@ Run 'just docs' to regenerate.
 
 The module operates in two modes depending on whether `project_id` is set:
 - **Managed mode**: set `name` and `org_id`. The module creates and owns the Atlas project resource.
-- **Reference mode**: set `project_id`. The module skips project creation and manages only standalone resources (maintenance window, IP access list, backup compliance policy, log integrations) against an existing project.
+- **Reference mode**: set `project_id`. The module skips project creation and manages only standalone resources (maintenance window, IP access list, backup compliance policy, log integrations, metric integrations) against an existing project.
 
 **Required Atlas role:** `Organization Project Creator` to create a new project (Managed mode).
 
@@ -377,6 +379,78 @@ object({
 Default: `null`
 
 
+## Metric Integration
+
+Metric integration exports Atlas metrics to Datadog, Dynatrace, New Relic, or custom OpenTelemetry (OTLP) endpoints. See [OTel Integration](https://www.mongodb.com/docs/atlas/tutorial/otel-integration/) in the MongoDB Atlas documentation for more information.
+
+When an integration authenticates with `headers`, Atlas sends a test metric to the endpoint on create and update. The apply fails if the endpoint is unreachable or rejects the request.
+
+**Required Atlas role:** `Project Owner`.
+
+### metric_integration
+
+Metric integration configuration for exporting Atlas metrics to Datadog, Dynatrace, New Relic, and/or custom OpenTelemetry (OTLP) endpoints.
+
+Each list entry creates one `mongodbatlas_metric_integration` resource for the provider of the corresponding list.
+Atlas allows at most two `custom` integrations and one each of `datadog`, `dynatrace`, and `new_relic` per project.
+
+Fields required on every entry:
+- `metric_selection`: metric categories to export - valid values: ATLAS_STREAM_PROCESSING, DB_STATS, HARDWARE_METRICS, MONGODB_METRICS, QUERY_SHAPE_INSIGHTS, SEARCH_METRICS, SHARDING_METRICS.
+- `aggregation_temporality`: DELTA or CUMULATIVE. `datadog` accepts only DELTA.
+- `endpoint`: HTTPS URL of the OTLP metrics endpoint.
+
+Authentication:
+- `datadog`, `dynatrace`, `new_relic`: `headers` (sensitive) with exactly one header.
+- `custom`: either `headers` (sensitive, max 10 headers and 2 KB) or `oauth`, not both.
+
+`oauth` fields:
+- `client_auth_method` (CLIENT_SECRET or PRIVATE_KEY_JWT), `client_id`, and `token_endpoint` are required.
+- `client_secret` (sensitive) is required for CLIENT_SECRET and rejected for PRIVATE_KEY_JWT.
+- `scopes` and `token_request_params` are optional.
+- For PRIVATE_KEY_JWT, register the `jwks_uri` returned in the `metric_integration` output with your identity provider.
+
+Type:
+
+```hcl
+object({
+  custom = optional(list(object({
+    metric_selection        = set(string)
+    aggregation_temporality = string
+    endpoint                = string
+    headers                 = optional(list(object({ name = string, value = string })))
+    oauth = optional(object({
+      client_auth_method   = string
+      client_id            = string
+      token_endpoint       = string
+      client_secret        = optional(string)
+      scopes               = optional(set(string))
+      token_request_params = optional(map(string))
+    }))
+  })))
+  datadog = optional(list(object({
+    metric_selection        = set(string)
+    aggregation_temporality = string
+    endpoint                = string
+    headers                 = list(object({ name = string, value = string }))
+  })))
+  dynatrace = optional(list(object({
+    metric_selection        = set(string)
+    aggregation_temporality = string
+    endpoint                = string
+    headers                 = list(object({ name = string, value = string }))
+  })))
+  new_relic = optional(list(object({
+    metric_selection        = set(string)
+    aggregation_temporality = string
+    endpoint                = string
+    headers                 = list(object({ name = string, value = string }))
+  })))
+})
+```
+
+Default: `null`
+
+
 ## Optional Variables
 
 ### default_feature_set
@@ -430,6 +504,10 @@ Description: Log integration IDs, types, and log types.
 ### <a name="output_maintenance_window"></a> [maintenance\_window](#output\_maintenance\_window)
 
 Description: Maintenance window details.
+
+### <a name="output_metric_integration"></a> [metric\_integration](#output\_metric\_integration)
+
+Description: Metric integration IDs, provider types, and metric selections. `jwks_uri` is set only for integrations that use OAuth with the PRIVATE\_KEY\_JWT client authentication method.
 <!-- END_TF_DOCS -->
 
 ## FAQ
