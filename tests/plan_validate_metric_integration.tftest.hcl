@@ -185,6 +185,21 @@ run "metric_integration_sensitive_secrets" {
   }
 }
 
+run "metric_integration_credentials_unknown_until_apply" {
+  command = plan
+  module {
+    source = "./tests/metric_integration_computed_secret"
+  }
+  assert {
+    condition     = length(output.metric_integration) == 2
+    error_message = "Expected both metric integrations to plan when credentials are unknown until apply"
+  }
+  assert {
+    condition     = [for m in output.metric_integration : m.provider_type] == ["CUSTOM", "CUSTOM"]
+    error_message = "Expected provider types to be known at plan when credentials are unknown until apply"
+  }
+}
+
 run "submodule_sensitive_secrets_keep_plan_readable" {
   command = plan
   module {

@@ -67,11 +67,13 @@ locals {
   log_integration_otel    = var.log_integration != null ? coalesce(var.log_integration.otel, []) : []
   log_integration_enabled = length(local.log_integration_datadog) > 0 || length(local.log_integration_splunk) > 0 || length(local.log_integration_otel) > 0
 
-  # try() instead of a null check and coalesce(): those mark the whole list as sensitive when an entry
-  # holds a sensitive header value or client secret, which hides every attribute in the plan and
-  # makes the metric_integration output sensitive. The submodule turns a null list into an empty list.
-  metric_integration_otel    = try(var.metric_integration.otel, null)
-  metric_integration_enabled = try(length(local.metric_integration_otel), 0) > 0
+  # The [*] splat and flatten() instead of try(), a null check, or coalesce(), so that a header value
+  # or client secret in one entry does not affect the rest of the plan:
+  # - try() gives an unknown result when any value is unknown until apply, which makes count fail.
+  # - A null check or coalesce() marks the whole list as sensitive when any value is sensitive,
+  #   which hides every attribute in the plan and makes the metric_integration output sensitive.
+  metric_integration_otel    = flatten(var.metric_integration[*].otel)
+  metric_integration_enabled = length(local.metric_integration_otel) > 0
 
   bcp_enabled = var.backup_compliance_policy != null
 }

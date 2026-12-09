@@ -354,13 +354,13 @@ variable "metric_integration" {
         scopes               = optional(set(string))
         token_request_params = optional(map(string))
       }))
-    })))
+    })), [])
   })
   default = null
 
   validation {
     condition = alltrue([
-      for entry in coalesce(try(var.metric_integration.otel, null), []) :
+      for entry in flatten(var.metric_integration[*].otel) :
       (length(coalesce(entry.headers, [])) > 0) != (entry.oauth != null)
     ])
     error_message = "metric_integration.otel: each entry must set either headers or oauth, not both."

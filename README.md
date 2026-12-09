@@ -429,7 +429,7 @@ object({
       scopes               = optional(set(string))
       token_request_params = optional(map(string))
     }))
-  })))
+  })), [])
 })
 ```
 
