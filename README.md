@@ -384,6 +384,8 @@ Default: `null`
 
 Metric integration exports Atlas metrics to OpenTelemetry (OTLP) endpoints, such as Datadog, Dynatrace, New Relic, or your own OTel collector. See [OTel Integration](https://www.mongodb.com/docs/atlas/tutorial/otel-integration/) in the MongoDB Atlas documentation for more information.
 
+To get started, see the [Datadog example](./examples/metric_integration_datadog) and the [OTel endpoints example](./examples/metric_integration_otel).
+
 When an integration authenticates with `headers`, Atlas sends a test metric to the endpoint on create and update. The apply fails if the endpoint is unreachable or rejects the request.
 
 **Required Atlas role:** `Project Owner`.
