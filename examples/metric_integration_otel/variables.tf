@@ -8,18 +8,6 @@ variable "org_id" {
   description = "ID of the MongoDB Atlas organization."
 }
 
-variable "datadog_endpoint" {
-  type        = string
-  description = "Datadog OTLP metrics endpoint URL for your Datadog site."
-  default     = "https://otlp.datadoghq.com/v1/metrics"
-}
-
-variable "datadog_api_key" {
-  type        = string
-  description = "Datadog API key."
-  sensitive   = true
-}
-
 variable "otel_endpoint" {
   type        = string
   description = "OTLP metrics endpoint URL that authenticates with a header (e.g. https://otel-collector.example.com/v1/metrics)."

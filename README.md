@@ -51,7 +51,8 @@ Basic Project Setup | [Basic Project with Settings and Limits](./examples/basic)
 Production Baseline | [Production Secure Baseline with Maintenance Window](./examples/prod_secure_baseline)
 Alert Configuration | [Alert Configuration for a Module-managed Project](./examples/alerts)
 Log Integration | [Log Integration with Datadog, Splunk, and OTel](./examples/log_integration)
-Metric Integration | [Metric Integration with Datadog and Custom OTLP Endpoints](./examples/metric_integration)
+Metric Integration | [Metric Integration with Datadog (OTel)](./examples/metric_integration_datadog)
+Metric Integration | [Metric Integration with OTel Endpoints](./examples/metric_integration_otel)
 All Features Enabled | [All Features Enabled](./examples/all_enabled)
 All Features Disabled | [All Features Disabled](./examples/all_disabled)
 Cluster Destruction with BCP | [Cluster Destruction with Backup Compliance Policy (BCP)](./examples/bcp_cluster_destroy)
@@ -381,7 +382,7 @@ Default: `null`
 
 ## Metric Integration
 
-Metric integration exports Atlas metrics to Datadog, Dynatrace, New Relic, or custom OpenTelemetry (OTLP) endpoints. See [OTel Integration](https://www.mongodb.com/docs/atlas/tutorial/otel-integration/) in the MongoDB Atlas documentation for more information.
+Metric integration exports Atlas metrics to OpenTelemetry (OTLP) endpoints, such as Datadog, Dynatrace, New Relic, or your own OTel collector. See [OTel Integration](https://www.mongodb.com/docs/atlas/tutorial/otel-integration/) in the MongoDB Atlas documentation for more information.
 
 When an integration authenticates with `headers`, Atlas sends a test metric to the endpoint on create and update. The apply fails if the endpoint is unreachable or rejects the request.
 
@@ -389,19 +390,18 @@ When an integration authenticates with `headers`, Atlas sends a test metric to t
 
 ### metric_integration
 
-Metric integration configuration for exporting Atlas metrics to Datadog, Dynatrace, New Relic, and/or custom OpenTelemetry (OTLP) endpoints.
+Metric integration configuration for exporting Atlas metrics to OpenTelemetry (OTLP) endpoints, such as Datadog, Dynatrace, New Relic, or your own OTel collector.
 
-Each list entry creates one `mongodbatlas_metric_integration` resource for the provider of the corresponding list.
-Atlas allows at most two `custom` integrations and one each of `datadog`, `dynatrace`, and `new_relic` per project.
+Each list entry creates one `mongodbatlas_metric_integration` resource of the corresponding list type.
 
-Fields required on every entry:
-- `metric_selection`: metric categories to export - valid values: ATLAS_STREAM_PROCESSING, DB_STATS, HARDWARE_METRICS, MONGODB_METRICS, QUERY_SHAPE_INSIGHTS, SEARCH_METRICS, SHARDING_METRICS.
-- `aggregation_temporality`: DELTA or CUMULATIVE. `datadog` accepts only DELTA.
-- `endpoint`: HTTPS URL of the OTLP metrics endpoint.
+`otel` fields:
+- `metric_selection` (required): metric categories to export - valid values: ATLAS_STREAM_PROCESSING, DB_STATS, HARDWARE_METRICS, MONGODB_METRICS, QUERY_SHAPE_INSIGHTS, SEARCH_METRICS, SHARDING_METRICS.
+- `aggregation_temporality` (required): DELTA or CUMULATIVE.
+- `endpoint` (required): HTTPS URL of the OTLP metrics endpoint.
+- `provider_type` (optional): CUSTOM (default), DATADOG, DYNATRACE, or NEW_RELIC. CUSTOM accepts any OTLP endpoint. The other values make Atlas check the endpoint against the provider's OTLP URL format and require exactly one header. DATADOG accepts only DELTA.
+- Authentication: either `headers` (sensitive, max 10 headers and 2 KB) or `oauth`, not both.
 
-Authentication:
-- `datadog`, `dynatrace`, `new_relic`: `headers` (sensitive) with exactly one header.
-- `custom`: either `headers` (sensitive, max 10 headers and 2 KB) or `oauth`, not both.
+Atlas allows at most two CUSTOM integrations and one each of DATADOG, DYNATRACE, and NEW_RELIC per project.
 
 `oauth` fields:
 - `client_auth_method` (CLIENT_SECRET or PRIVATE_KEY_JWT), `client_id`, and `token_endpoint` are required.
@@ -413,10 +413,11 @@ Type:
 
 ```hcl
 object({
-  custom = optional(list(object({
+  otel = optional(list(object({
     metric_selection        = set(string)
     aggregation_temporality = string
     endpoint                = string
+    provider_type           = optional(string, "CUSTOM")
     headers                 = optional(list(object({ name = string, value = string })))
     oauth = optional(object({
       client_auth_method   = string
@@ -426,24 +427,6 @@ object({
       scopes               = optional(set(string))
       token_request_params = optional(map(string))
     }))
-  })))
-  datadog = optional(list(object({
-    metric_selection        = set(string)
-    aggregation_temporality = string
-    endpoint                = string
-    headers                 = list(object({ name = string, value = string }))
-  })))
-  dynatrace = optional(list(object({
-    metric_selection        = set(string)
-    aggregation_temporality = string
-    endpoint                = string
-    headers                 = list(object({ name = string, value = string }))
-  })))
-  new_relic = optional(list(object({
-    metric_selection        = set(string)
-    aggregation_temporality = string
-    endpoint                = string
-    headers                 = list(object({ name = string, value = string }))
   })))
 })
 ```
@@ -507,7 +490,7 @@ Description: Maintenance window details.
 
 ### <a name="output_metric_integration"></a> [metric\_integration](#output\_metric\_integration)
 
-Description: Metric integration IDs, provider types, and metric selections. `jwks_uri` is set only for integrations that use OAuth with the PRIVATE\_KEY\_JWT client authentication method.
+Description: Metric integration IDs, integration types, provider types, and metric selections. `jwks_uri` is set only for integrations that use OAuth with the PRIVATE\_KEY\_JWT client authentication method.
 <!-- END_TF_DOCS -->
 
 ## FAQ

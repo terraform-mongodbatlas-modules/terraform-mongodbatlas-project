@@ -4,6 +4,6 @@ output "id" {
 }
 
 output "metric_integration" {
-  description = "Metric integration IDs, provider types, and metric selections."
+  description = "Metric integration IDs, integration types, provider types, and metric selections."
   value       = module.atlas_project.metric_integration
 }

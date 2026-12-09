@@ -24,7 +24,7 @@ output "log_integration" {
 }
 
 output "metric_integration" {
-  description = "Metric integration IDs, provider types, and metric selections. `jwks_uri` is set only for integrations that use OAuth with the PRIVATE_KEY_JWT client authentication method."
+  description = "Metric integration IDs, integration types, provider types, and metric selections. `jwks_uri` is set only for integrations that use OAuth with the PRIVATE_KEY_JWT client authentication method."
   value       = length(module.metric_integration) > 0 ? module.metric_integration[0].metric_integration : []
 }
 

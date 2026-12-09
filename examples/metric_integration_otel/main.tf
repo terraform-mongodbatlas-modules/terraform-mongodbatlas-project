@@ -5,17 +5,9 @@ module "atlas_project" {
   org_id = var.org_id
 
   metric_integration = {
-    datadog = [
+    otel = [
       {
         metric_selection        = ["MONGODB_METRICS", "HARDWARE_METRICS"]
-        aggregation_temporality = "DELTA"
-        endpoint                = var.datadog_endpoint
-        headers                 = [{ name = "dd-api-key", value = var.datadog_api_key }]
-      },
-    ]
-    custom = [
-      {
-        metric_selection        = ["MONGODB_METRICS"]
         aggregation_temporality = "CUMULATIVE"
         endpoint                = var.otel_endpoint
         headers                 = [{ name = "Authorization", value = var.otel_auth_header }]

@@ -64,7 +64,7 @@ run "reference_mode_complete" {
       ]
     }
     metric_integration = {
-      custom = [
+      otel = [
         {
           metric_selection        = ["MONGODB_METRICS"]
           aggregation_temporality = "CUMULATIVE"

@@ -3,9 +3,9 @@ WARNING: This file is auto-generated. Do not edit directly.
 Changes will be overwritten when documentation is regenerated.
 Run 'just gen-examples' to regenerate.
 -->
-# Metric Integration with Datadog and Custom OTLP Endpoints
+# Metric Integration with Datadog (OTel)
 
-The Metric Integration example exports Atlas metrics to Datadog and to custom OpenTelemetry (OTLP) endpoints, one that authenticates with a header and one that authenticates with OAuth 2.0.
+The Metric Integration with Datadog example exports Atlas metrics to Datadog through its OpenTelemetry (OTLP) metrics endpoint, authenticating with a Datadog API key.
 
 <!-- BEGIN_GETTING_STARTED -->
 ## Prerequisites
@@ -46,31 +46,13 @@ module "atlas_project" {
   org_id = var.org_id
 
   metric_integration = {
-    datadog = [
+    otel = [
       {
+        provider_type           = "DATADOG"
         metric_selection        = ["MONGODB_METRICS", "HARDWARE_METRICS"]
         aggregation_temporality = "DELTA"
         endpoint                = var.datadog_endpoint
         headers                 = [{ name = "dd-api-key", value = var.datadog_api_key }]
-      },
-    ]
-    custom = [
-      {
-        metric_selection        = ["MONGODB_METRICS"]
-        aggregation_temporality = "CUMULATIVE"
-        endpoint                = var.otel_endpoint
-        headers                 = [{ name = "Authorization", value = var.otel_auth_header }]
-      },
-      {
-        metric_selection        = ["MONGODB_METRICS", "DB_STATS"]
-        aggregation_temporality = "DELTA"
-        endpoint                = var.otel_oauth_endpoint
-        oauth = {
-          client_auth_method = "CLIENT_SECRET"
-          client_id          = var.oauth_client_id
-          client_secret      = var.oauth_client_secret
-          token_endpoint     = var.oauth_token_endpoint
-        }
       },
     ]
   }

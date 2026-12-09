@@ -17,33 +17,33 @@ run "metric_integration_null_no_submodule" {
   }
 }
 
-run "metric_integration_all_null_lists_no_submodule" {
+run "metric_integration_null_list_no_submodule" {
   command = plan
   variables {
     metric_integration = {}
   }
   assert {
     condition     = length(module.metric_integration) == 0
-    error_message = "Expected metric_integration submodule to be disabled when all lists are null"
+    error_message = "Expected metric_integration submodule to be disabled when the otel list is null"
   }
 }
 
-run "metric_integration_all_empty_lists_no_submodule" {
+run "metric_integration_empty_list_no_submodule" {
   command = plan
   variables {
-    metric_integration = { custom = [], datadog = [], dynatrace = [], new_relic = [] }
+    metric_integration = { otel = [] }
   }
   assert {
     condition     = length(module.metric_integration) == 0
-    error_message = "Expected metric_integration submodule to be disabled when all lists are empty"
+    error_message = "Expected metric_integration submodule to be disabled when the otel list is empty"
   }
 }
 
-run "metric_integration_custom_headers" {
+run "metric_integration_otel_headers" {
   command = plan
   variables {
     metric_integration = {
-      custom = [
+      otel = [
         {
           metric_selection        = ["MONGODB_METRICS", "HARDWARE_METRICS"]
           aggregation_temporality = "CUMULATIVE"
@@ -58,8 +58,12 @@ run "metric_integration_custom_headers" {
     error_message = "Expected metric_integration submodule to be instantiated"
   }
   assert {
-    condition     = module.metric_integration[0].metric_integration[0].provider_type == "CUSTOM"
-    error_message = "Expected CUSTOM provider type"
+    condition     = output.metric_integration[0].integration_type == "OTEL"
+    error_message = "Expected OTEL integration type in the output"
+  }
+  assert {
+    condition     = output.metric_integration[0].provider_type == "CUSTOM"
+    error_message = "Expected provider type to default to CUSTOM"
   }
   assert {
     condition     = output.metric_integration[0].metric_selection == toset(["MONGODB_METRICS", "HARDWARE_METRICS"])
@@ -67,11 +71,11 @@ run "metric_integration_custom_headers" {
   }
 }
 
-run "metric_integration_custom_oauth" {
+run "metric_integration_otel_oauth" {
   command = plan
   variables {
     metric_integration = {
-      custom = [
+      otel = [
         {
           metric_selection        = ["MONGODB_METRICS"]
           aggregation_temporality = "DELTA"
@@ -92,98 +96,41 @@ run "metric_integration_custom_oauth" {
     error_message = "Expected metric_integration submodule to be instantiated"
   }
   assert {
-    condition     = module.metric_integration[0].metric_integration[0].provider_type == "CUSTOM"
-    error_message = "Expected CUSTOM provider type"
+    condition     = output.metric_integration[0].provider_type == "CUSTOM"
+    error_message = "Expected provider type to default to CUSTOM"
   }
 }
 
-run "metric_integration_datadog" {
+run "metric_integration_otel_provider_types" {
   command = plan
   variables {
     metric_integration = {
-      datadog = [
+      otel = [
         {
+          provider_type           = "DATADOG"
           metric_selection        = ["MONGODB_METRICS"]
           aggregation_temporality = "DELTA"
           endpoint                = "https://otlp.datadoghq.com/v1/metrics"
           headers                 = [{ name = "dd-api-key", value = "test-api-key" }]
-        }
-      ]
-    }
-  }
-  assert {
-    condition     = length(module.metric_integration) == 1
-    error_message = "Expected metric_integration submodule to be instantiated"
-  }
-  assert {
-    condition     = module.metric_integration[0].metric_integration[0].provider_type == "DATADOG"
-    error_message = "Expected DATADOG provider type"
-  }
-}
-
-run "metric_integration_dynatrace" {
-  command = plan
-  variables {
-    metric_integration = {
-      dynatrace = [
+        },
         {
+          provider_type           = "DYNATRACE"
           metric_selection        = ["MONGODB_METRICS"]
           aggregation_temporality = "DELTA"
           endpoint                = "https://abc12345.live.dynatrace.com/api/v2/otlp/v1/metrics"
           headers                 = [{ name = "Authorization", value = "Api-Token test-token" }]
-        }
-      ]
-    }
-  }
-  assert {
-    condition     = length(module.metric_integration) == 1
-    error_message = "Expected metric_integration submodule to be instantiated"
-  }
-  assert {
-    condition     = module.metric_integration[0].metric_integration[0].provider_type == "DYNATRACE"
-    error_message = "Expected DYNATRACE provider type"
-  }
-}
-
-run "metric_integration_new_relic" {
-  command = plan
-  variables {
-    metric_integration = {
-      new_relic = [
+        },
         {
+          provider_type           = "NEW_RELIC"
           metric_selection        = ["MONGODB_METRICS"]
           aggregation_temporality = "CUMULATIVE"
           endpoint                = "https://otlp.nr-data.net/v1/metrics"
           headers                 = [{ name = "api-key", value = "test-license-key" }]
-        }
-      ]
-    }
-  }
-  assert {
-    condition     = length(module.metric_integration) == 1
-    error_message = "Expected metric_integration submodule to be instantiated"
-  }
-  assert {
-    condition     = module.metric_integration[0].metric_integration[0].provider_type == "NEW_RELIC"
-    error_message = "Expected NEW_RELIC provider type"
-  }
-}
-
-run "metric_integration_multiple_entries" {
-  command = plan
-  variables {
-    metric_integration = {
-      custom = [
-        {
-          metric_selection        = ["MONGODB_METRICS"]
-          aggregation_temporality = "CUMULATIVE"
-          endpoint                = "https://otel1.example.com/v1/metrics"
-          headers                 = [{ name = "Authorization", value = "Bearer token1" }]
         },
         {
           metric_selection        = ["HARDWARE_METRICS"]
           aggregation_temporality = "DELTA"
-          endpoint                = "https://otel2.example.com/v1/metrics"
+          endpoint                = "https://otel.example.com/v1/metrics"
           oauth = {
             client_auth_method = "PRIVATE_KEY_JWT"
             client_id          = "test-client-id"
@@ -191,23 +138,15 @@ run "metric_integration_multiple_entries" {
           }
         }
       ]
-      datadog = [
-        {
-          metric_selection        = ["MONGODB_METRICS"]
-          aggregation_temporality = "DELTA"
-          endpoint                = "https://otlp.datadoghq.com/v1/metrics"
-          headers                 = [{ name = "dd-api-key", value = "test-api-key" }]
-        }
-      ]
     }
   }
   assert {
-    condition     = length(module.metric_integration[0].metric_integration) == 3
-    error_message = "Expected three metric integration resources"
+    condition     = length(module.metric_integration[0].metric_integration) == 4
+    error_message = "Expected four metric integration resources"
   }
   assert {
-    condition     = [for m in output.metric_integration : m.provider_type] == ["CUSTOM", "CUSTOM", "DATADOG"]
-    error_message = "Expected custom entries first, then datadog, in the output"
+    condition     = [for m in output.metric_integration : m.provider_type] == ["DATADOG", "DYNATRACE", "NEW_RELIC", "CUSTOM"]
+    error_message = "Expected provider types in list order, with CUSTOM as the default"
   }
 }
 
@@ -215,7 +154,7 @@ run "metric_integration_sensitive_secrets" {
   command = plan
   variables {
     metric_integration = {
-      custom = [
+      otel = [
         {
           metric_selection        = ["MONGODB_METRICS"]
           aggregation_temporality = "CUMULATIVE"
@@ -253,7 +192,7 @@ run "submodule_sensitive_secrets_keep_plan_readable" {
   }
   variables {
     project_id = "000000000000000000000000"
-    custom = [
+    otel = [
       {
         metric_selection        = ["MONGODB_METRICS"]
         aggregation_temporality = "CUMULATIVE"
@@ -274,26 +213,26 @@ run "submodule_sensitive_secrets_keep_plan_readable" {
     ]
   }
   assert {
-    condition     = mongodbatlas_metric_integration.custom[0].auth_type == "HEADER" && mongodbatlas_metric_integration.custom[1].auth_type == "OAUTH2"
+    condition     = mongodbatlas_metric_integration.otel[0].auth_type == "HEADER" && mongodbatlas_metric_integration.otel[1].auth_type == "OAUTH2"
     error_message = "Expected auth type to follow the entry when secrets are sensitive"
   }
   assert {
     condition = alltrue([
-      for r in mongodbatlas_metric_integration.custom :
-      !issensitive(r.auth_type) && !issensitive(r.endpoint) && !issensitive(r.metric_selection)
+      for r in mongodbatlas_metric_integration.otel :
+      !issensitive(r.auth_type) && !issensitive(r.provider_type) && !issensitive(r.endpoint) && !issensitive(r.metric_selection)
     ])
     error_message = "Expected only the secrets to be sensitive, not the other attributes"
   }
 }
 
-run "submodule_custom_headers_uses_header_auth" {
+run "submodule_headers_use_header_auth" {
   command = plan
   module {
     source = "./modules/metric_integration"
   }
   variables {
     project_id = "000000000000000000000000"
-    custom = [
+    otel = [
       {
         metric_selection        = ["MONGODB_METRICS"]
         aggregation_temporality = "CUMULATIVE"
@@ -303,27 +242,31 @@ run "submodule_custom_headers_uses_header_auth" {
     ]
   }
   assert {
-    condition     = mongodbatlas_metric_integration.custom[0].auth_type == "HEADER"
+    condition     = mongodbatlas_metric_integration.otel[0].auth_type == "HEADER"
     error_message = "Expected HEADER auth type when headers are set"
   }
   assert {
-    condition     = mongodbatlas_metric_integration.custom[0].integration_type == "OTEL"
+    condition     = mongodbatlas_metric_integration.otel[0].integration_type == "OTEL"
     error_message = "Expected OTEL integration type"
   }
   assert {
-    condition     = mongodbatlas_metric_integration.custom[0].oauth == null
+    condition     = mongodbatlas_metric_integration.otel[0].provider_type == "CUSTOM"
+    error_message = "Expected provider type to default to CUSTOM"
+  }
+  assert {
+    condition     = mongodbatlas_metric_integration.otel[0].oauth == null
     error_message = "Expected no oauth configuration when headers are set"
   }
 }
 
-run "submodule_custom_oauth_uses_oauth2_auth" {
+run "submodule_oauth_uses_oauth2_auth" {
   command = plan
   module {
     source = "./modules/metric_integration"
   }
   variables {
     project_id = "000000000000000000000000"
-    custom = [
+    otel = [
       {
         metric_selection        = ["MONGODB_METRICS"]
         aggregation_temporality = "DELTA"
@@ -337,118 +280,51 @@ run "submodule_custom_oauth_uses_oauth2_auth" {
     ]
   }
   assert {
-    condition     = mongodbatlas_metric_integration.custom[0].auth_type == "OAUTH2"
+    condition     = mongodbatlas_metric_integration.otel[0].auth_type == "OAUTH2"
     error_message = "Expected OAUTH2 auth type when oauth is set"
   }
   assert {
-    condition     = mongodbatlas_metric_integration.custom[0].headers == null
+    condition     = mongodbatlas_metric_integration.otel[0].headers == null
     error_message = "Expected no headers when oauth is set"
   }
   assert {
-    condition     = mongodbatlas_metric_integration.custom[0].oauth.client_auth_method == "PRIVATE_KEY_JWT"
+    condition     = mongodbatlas_metric_integration.otel[0].oauth.client_auth_method == "PRIVATE_KEY_JWT"
     error_message = "Expected oauth configuration to be passed through"
   }
 }
 
-run "submodule_named_providers_use_header_auth" {
+run "submodule_provider_type_is_passed_through" {
   command = plan
   module {
     source = "./modules/metric_integration"
   }
   variables {
     project_id = "000000000000000000000000"
-    datadog = [
+    otel = [
       {
+        provider_type           = "DATADOG"
         metric_selection        = ["MONGODB_METRICS"]
         aggregation_temporality = "DELTA"
         endpoint                = "https://otlp.datadoghq.com/v1/metrics"
         headers                 = [{ name = "dd-api-key", value = "test-api-key" }]
       }
     ]
-    dynatrace = [
-      {
-        metric_selection        = ["MONGODB_METRICS"]
-        aggregation_temporality = "DELTA"
-        endpoint                = "https://abc12345.live.dynatrace.com/api/v2/otlp/v1/metrics"
-        headers                 = [{ name = "Authorization", value = "Api-Token test-token" }]
-      }
-    ]
-    new_relic = [
-      {
-        metric_selection        = ["MONGODB_METRICS"]
-        aggregation_temporality = "CUMULATIVE"
-        endpoint                = "https://otlp.nr-data.net/v1/metrics"
-        headers                 = [{ name = "api-key", value = "test-license-key" }]
-      }
-    ]
   }
   assert {
-    condition = alltrue([
-      mongodbatlas_metric_integration.datadog[0].auth_type == "HEADER",
-      mongodbatlas_metric_integration.dynatrace[0].auth_type == "HEADER",
-      mongodbatlas_metric_integration.new_relic[0].auth_type == "HEADER",
-    ])
-    error_message = "Expected HEADER auth type for datadog, dynatrace, and new_relic"
+    condition     = mongodbatlas_metric_integration.otel[0].provider_type == "DATADOG"
+    error_message = "Expected the provider type of the entry on the resource"
+  }
+  assert {
+    condition     = mongodbatlas_metric_integration.otel[0].auth_type == "HEADER"
+    error_message = "Expected HEADER auth type when headers are set"
   }
 }
 
-run "metric_integration_rejects_three_custom_entries" {
+run "metric_integration_rejects_headers_and_oauth" {
   command = plan
   variables {
     metric_integration = {
-      custom = [
-        {
-          metric_selection        = ["MONGODB_METRICS"]
-          aggregation_temporality = "DELTA"
-          endpoint                = "https://otel1.example.com/v1/metrics"
-          headers                 = [{ name = "Authorization", value = "Bearer token1" }]
-        },
-        {
-          metric_selection        = ["MONGODB_METRICS"]
-          aggregation_temporality = "DELTA"
-          endpoint                = "https://otel2.example.com/v1/metrics"
-          headers                 = [{ name = "Authorization", value = "Bearer token2" }]
-        },
-        {
-          metric_selection        = ["MONGODB_METRICS"]
-          aggregation_temporality = "DELTA"
-          endpoint                = "https://otel3.example.com/v1/metrics"
-          headers                 = [{ name = "Authorization", value = "Bearer token3" }]
-        }
-      ]
-    }
-  }
-  expect_failures = [var.metric_integration]
-}
-
-run "metric_integration_rejects_two_datadog_entries" {
-  command = plan
-  variables {
-    metric_integration = {
-      datadog = [
-        {
-          metric_selection        = ["MONGODB_METRICS"]
-          aggregation_temporality = "DELTA"
-          endpoint                = "https://otlp.datadoghq.com/v1/metrics"
-          headers                 = [{ name = "dd-api-key", value = "test-api-key1" }]
-        },
-        {
-          metric_selection        = ["HARDWARE_METRICS"]
-          aggregation_temporality = "DELTA"
-          endpoint                = "https://otlp.datadoghq.eu/v1/metrics"
-          headers                 = [{ name = "dd-api-key", value = "test-api-key2" }]
-        }
-      ]
-    }
-  }
-  expect_failures = [var.metric_integration]
-}
-
-run "metric_integration_rejects_custom_headers_and_oauth" {
-  command = plan
-  variables {
-    metric_integration = {
-      custom = [
+      otel = [
         {
           metric_selection        = ["MONGODB_METRICS"]
           aggregation_temporality = "DELTA"
@@ -466,11 +342,11 @@ run "metric_integration_rejects_custom_headers_and_oauth" {
   expect_failures = [var.metric_integration]
 }
 
-run "metric_integration_rejects_custom_without_auth" {
+run "metric_integration_rejects_entry_without_auth" {
   command = plan
   variables {
     metric_integration = {
-      custom = [
+      otel = [
         {
           metric_selection        = ["MONGODB_METRICS"]
           aggregation_temporality = "DELTA"
@@ -482,33 +358,16 @@ run "metric_integration_rejects_custom_without_auth" {
   expect_failures = [var.metric_integration]
 }
 
-run "metric_integration_rejects_custom_empty_headers" {
+run "metric_integration_rejects_empty_headers" {
   command = plan
   variables {
     metric_integration = {
-      custom = [
+      otel = [
         {
           metric_selection        = ["MONGODB_METRICS"]
           aggregation_temporality = "DELTA"
           endpoint                = "https://otel.example.com/v1/metrics"
           headers                 = []
-        }
-      ]
-    }
-  }
-  expect_failures = [var.metric_integration]
-}
-
-run "metric_integration_rejects_datadog_cumulative" {
-  command = plan
-  variables {
-    metric_integration = {
-      datadog = [
-        {
-          metric_selection        = ["MONGODB_METRICS"]
-          aggregation_temporality = "CUMULATIVE"
-          endpoint                = "https://otlp.datadoghq.com/v1/metrics"
-          headers                 = [{ name = "dd-api-key", value = "test-api-key" }]
         }
       ]
     }
