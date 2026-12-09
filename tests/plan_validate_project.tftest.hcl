@@ -180,3 +180,19 @@ run "default_feature_set_recommended" {
     error_message = "Expected is_native_reranking_enabled to be true in RECOMMENDED mode"
   }
 }
+
+# Checks that an explicit value reaches the resource. This run cannot check the unset case: the
+# attribute is Optional+Computed in the provider schema, so an unset value is unknown at plan.
+# A module default would instead show up in the plan snapshots of the examples that leave it unset.
+run "atlas_home_page_ai_assistant_passthrough" {
+  command = plan
+  variables {
+    project_settings = {
+      is_atlas_home_page_ai_assistant_enabled = false
+    }
+  }
+  assert {
+    condition     = mongodbatlas_project.this[0].is_atlas_home_page_ai_assistant_enabled == false
+    error_message = "Expected is_atlas_home_page_ai_assistant_enabled to match project_settings"
+  }
+}

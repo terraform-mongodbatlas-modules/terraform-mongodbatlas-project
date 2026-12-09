@@ -15,6 +15,7 @@ module "atlas_project" {
     is_data_explorer_gen_ai_features_enabled                = true
     is_data_explorer_gen_ai_sample_document_passing_enabled = true
     is_native_reranking_enabled                             = true
+    is_atlas_home_page_ai_assistant_enabled                 = true
   }
 
   limits = {

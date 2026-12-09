@@ -16,6 +16,7 @@ resource "mongodbatlas_project" "this" {
   is_data_explorer_gen_ai_features_enabled                = local.is_data_explorer_gen_ai_features_enabled
   is_data_explorer_gen_ai_sample_document_passing_enabled = local.is_data_explorer_gen_ai_sample_document_passing_enabled
   is_native_reranking_enabled                             = local.is_native_reranking_enabled
+  is_atlas_home_page_ai_assistant_enabled                 = var.project_settings.is_atlas_home_page_ai_assistant_enabled
 
   with_default_alerts_settings = var.with_default_alerts_settings
   region_usage_restrictions    = var.region_usage_restrictions

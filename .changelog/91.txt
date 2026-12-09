@@ -1,0 +1,7 @@
+```release-note:enhancement
+variable/project_settings: Adds project setting for enabling the MongoDB Assistant on the Atlas Home Page
+```
+
+```release-note:note
+provider/mongodbatlas: Requires minimum version 2.22.0 for Atlas Home Page AI assistant support
+```
