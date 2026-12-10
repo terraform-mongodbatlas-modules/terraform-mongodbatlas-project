@@ -1,0 +1,11 @@
+aggregation_temporality: DELTA
+auth_type: OAUTH2
+endpoint: https://192.0.2.1/v1/metrics
+integration_type: OTEL
+metric_selection:
+- MONGODB_METRICS
+oauth:
+  client_auth_method: PRIVATE_KEY_JWT
+  client_id: atlas-otel-test
+  token_endpoint: https://192.0.2.2/oauth2/token
+provider_type: CUSTOM

@@ -18,6 +18,10 @@ example/metric_integration_datadog: Demonstrates how to export Atlas metrics to 
 example/metric_integration_otel: Demonstrates how to export Atlas metrics to OTLP endpoints with header and OAuth authentication
 ```
 
+```release-note:enhancement
+example/all_enabled: Adds a metric integration that authenticates with OAuth
+```
+
 ```release-note:note
 provider/mongodbatlas: Requires minimum version 2.20.0 for metric integration OAuth support
 ```
