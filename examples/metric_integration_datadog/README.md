@@ -5,7 +5,7 @@ Run 'just gen-examples' to regenerate.
 -->
 # Metric Integration with Datadog (OTel)
 
-The Metric Integration with Datadog example exports Atlas metrics to Datadog through its OpenTelemetry (OTLP) metrics endpoint, authenticating with a Datadog API key.
+The Metric Integration with Datadog example exports Atlas metrics to Datadog through its OpenTelemetry (OTLP) metrics endpoint, authenticating with a Datadog API key. See [Datadog OTLP Metrics Intake Endpoint](https://docs.datadoghq.com/opentelemetry/setup/otlp_ingest/metrics/) in the Datadog documentation for the endpoint of your Datadog site. To manage the API key with Terraform, see the [`datadog_api_key`](https://registry.terraform.io/providers/DataDog/datadog/latest/docs/resources/api_key) resource of the Datadog provider.
 
 <!-- BEGIN_GETTING_STARTED -->
 ## Prerequisites
