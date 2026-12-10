@@ -358,11 +358,21 @@ variable "metric_integration" {
   })
   default = null
 
+  # flatten(var.metric_integration[*].otel) is the otel list, or an empty list when
+  # metric_integration is null.
   validation {
     condition = alltrue([
       for entry in flatten(var.metric_integration[*].otel) :
-      (length(coalesce(entry.headers, [])) > 0) != (entry.oauth != null)
+      length(coalesce(entry.headers, [])) > 0 || entry.oauth != null
     ])
-    error_message = "metric_integration.otel: each entry must set either headers or oauth, not both."
+    error_message = "metric_integration.otel: each entry needs one authentication method, either headers or oauth."
+  }
+
+  validation {
+    condition = alltrue([
+      for entry in flatten(var.metric_integration[*].otel) :
+      length(coalesce(entry.headers, [])) == 0 || entry.oauth == null
+    ])
+    error_message = "metric_integration.otel: an entry cannot set both headers and oauth."
   }
 }
