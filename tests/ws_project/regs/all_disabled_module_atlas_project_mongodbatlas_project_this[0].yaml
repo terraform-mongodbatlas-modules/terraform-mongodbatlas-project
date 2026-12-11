@@ -1,3 +1,4 @@
+is_atlas_home_page_ai_assistant_enabled: false
 is_cluster_ai_assistant_enabled: false
 is_collect_database_specifics_statistics_enabled: false
 is_data_explorer_enabled: false

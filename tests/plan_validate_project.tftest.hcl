@@ -179,4 +179,8 @@ run "default_feature_set_recommended" {
     condition     = mongodbatlas_project.this[0].is_native_reranking_enabled == true
     error_message = "Expected is_native_reranking_enabled to be true in RECOMMENDED mode"
   }
+  assert {
+    condition     = mongodbatlas_project.this[0].is_atlas_home_page_ai_assistant_enabled == true
+    error_message = "Expected is_atlas_home_page_ai_assistant_enabled to be true in RECOMMENDED mode"
+  }
 }

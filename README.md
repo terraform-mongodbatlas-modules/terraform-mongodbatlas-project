@@ -70,13 +70,13 @@ The following requirements are needed by this module:
 
 - <a name="requirement_terraform"></a> [terraform](https://developer.hashicorp.com/terraform/install) (>= 1.10)
 
-- <a name="requirement_mongodbatlas"></a> [mongodbatlas](https://registry.terraform.io/providers/mongodb/mongodbatlas/latest/docs) (~> 2.20)
+- <a name="requirement_mongodbatlas"></a> [mongodbatlas](https://registry.terraform.io/providers/mongodb/mongodbatlas/latest/docs) (~> 2.22)
 
 ## Providers
 
 The following providers are used by this module:
 
-- <a name="provider_mongodbatlas"></a> [mongodbatlas](https://registry.terraform.io/providers/mongodb/mongodbatlas/latest/docs) (~> 2.20)
+- <a name="provider_mongodbatlas"></a> [mongodbatlas](https://registry.terraform.io/providers/mongodb/mongodbatlas/latest/docs) (~> 2.22)
 
 ## Resources
 
@@ -148,6 +148,7 @@ object({
   is_data_explorer_gen_ai_features_enabled                = optional(bool)
   is_data_explorer_gen_ai_sample_document_passing_enabled = optional(bool)
   is_native_reranking_enabled                             = optional(bool)
+  is_atlas_home_page_ai_assistant_enabled                 = optional(bool)
 })
 ```
 
