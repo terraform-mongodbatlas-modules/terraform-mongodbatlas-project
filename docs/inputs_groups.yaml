@@ -5,7 +5,7 @@ sections:
     description: |
       The module operates in two modes depending on whether `project_id` is set:
       - **Managed mode**: set `name` and `org_id`. The module creates and owns the Atlas project resource.
-      - **Reference mode**: set `project_id`. The module skips project creation and manages only standalone resources (maintenance window, IP access list, backup compliance policy, log integrations) against an existing project.
+      - **Reference mode**: set `project_id`. The module skips project creation and manages only standalone resources (maintenance window, IP access list, backup compliance policy, log integrations, metric integrations) against an existing project.
 
       **Required Atlas role:** `Organization Project Creator` to create a new project (Managed mode).
     match:
@@ -89,6 +89,21 @@ sections:
     match:
       names:
         - log_integration
+
+  - id: metric_integration
+    title: "Metric Integration"
+    level: 2
+    description: |
+      Metric integration exports Atlas metrics to OpenTelemetry (OTLP) endpoints, such as Datadog, Dynatrace, New Relic, or your own OTel collector. See [OTel Integration](https://www.mongodb.com/docs/atlas/tutorial/otel-integration/) in the MongoDB Atlas documentation for more information.
+
+      To get started, see the [Datadog example](./examples/metric_integration_datadog) and the [OTel endpoints example](./examples/metric_integration_otel).
+
+      When an integration authenticates with `headers`, Atlas sends a test metric to the endpoint on create and update. The apply fails if the endpoint is unreachable or rejects the request.
+
+      **Required Atlas role:** `Project Owner`.
+    match:
+      names:
+        - metric_integration
 
   - id: optional
     title: "Optional Variables"

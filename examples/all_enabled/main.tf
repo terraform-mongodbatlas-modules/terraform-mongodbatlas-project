@@ -57,4 +57,19 @@ module "atlas_project" {
       },
     ]
   }
+
+  metric_integration = {
+    otel = [
+      {
+        metric_selection        = ["MONGODB_METRICS"]
+        aggregation_temporality = "DELTA"
+        endpoint                = var.metric_otel_endpoint
+        oauth = {
+          client_auth_method = "PRIVATE_KEY_JWT"
+          client_id          = var.metric_oauth_client_id
+          token_endpoint     = var.metric_oauth_token_endpoint
+        }
+      },
+    ]
+  }
 }
