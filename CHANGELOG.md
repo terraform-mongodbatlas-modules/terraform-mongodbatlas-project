@@ -3,6 +3,7 @@
 NOTES:
 
 * provider/mongodbatlas: Requires minimum version 2.20.0 for metric integration OAuth support ([#92](https://github.com/terraform-mongodbatlas-modules/terraform-mongodbatlas-project/pull/92))
+* provider/mongodbatlas: Requires minimum version 2.22.0 for Atlas Home Page AI assistant support ([#91](https://github.com/terraform-mongodbatlas-modules/terraform-mongodbatlas-project/pull/91))
 
 ENHANCEMENTS:
 
@@ -11,7 +12,9 @@ ENHANCEMENTS:
 * example/metric_integration_otel: Demonstrates how to export Atlas metrics to OTLP endpoints with header and OAuth authentication ([#92](https://github.com/terraform-mongodbatlas-modules/terraform-mongodbatlas-project/pull/92))
 * output/metric_integration: Adds metric integration IDs, integration types, provider types, metric selections, and JWKS URIs ([#92](https://github.com/terraform-mongodbatlas-modules/terraform-mongodbatlas-project/pull/92))
 * submodule/metric_integration: Adds metric integration submodule for exporting Atlas metrics to OpenTelemetry (OTLP) endpoints, such as Datadog, Dynatrace, New Relic, or your own OTel collector, via mongodbatlas_metric_integration ([#92](https://github.com/terraform-mongodbatlas-modules/terraform-mongodbatlas-project/pull/92))
+* variable/default_feature_set: Enables is_atlas_home_page_ai_assistant_enabled by default in RECOMMENDED mode ([#91](https://github.com/terraform-mongodbatlas-modules/terraform-mongodbatlas-project/pull/91))
 * variable/metric_integration: Adds metric integration support for exporting Atlas metrics to OpenTelemetry (OTLP) endpoints, such as Datadog, Dynatrace, New Relic, or your own OTel collector ([#92](https://github.com/terraform-mongodbatlas-modules/terraform-mongodbatlas-project/pull/92))
+* variable/project_settings: Adds project setting for enabling the MongoDB Assistant on the Atlas Home Page ([#91](https://github.com/terraform-mongodbatlas-modules/terraform-mongodbatlas-project/pull/91))
 
 ## 1.0.0 (October 28, 2026)
 
