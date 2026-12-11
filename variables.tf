@@ -318,3 +318,62 @@ variable "log_integration" {
   })
   default = null
 }
+
+variable "metric_integration" {
+  description = <<-EOT
+    Metric integration configuration for exporting Atlas metrics to OpenTelemetry (OTLP) endpoints, such as Datadog, Dynatrace, New Relic, or your own OTel collector.
+
+    Each list entry creates one `mongodbatlas_metric_integration` resource of the corresponding list type.
+
+    `otel` fields:
+    - `metric_selection` (required): metric categories to export - valid values: ATLAS_STREAM_PROCESSING, DB_STATS, HARDWARE_METRICS, MONGODB_METRICS, QUERY_SHAPE_INSIGHTS, SEARCH_METRICS, SHARDING_METRICS.
+    - `aggregation_temporality` (required): DELTA or CUMULATIVE.
+    - `endpoint` (required): HTTPS URL of the OTLP metrics endpoint.
+    - `provider_type` (optional): CUSTOM (default), DATADOG, DYNATRACE, or NEW_RELIC. CUSTOM accepts any OTLP endpoint. The other values make Atlas check the endpoint against the provider's OTLP URL format and require exactly one header. DATADOG accepts only DELTA.
+    - Authentication: either `headers` (sensitive, max 10 headers and 2 KB) or `oauth`, not both.
+
+    Atlas allows at most two CUSTOM integrations and one each of DATADOG, DYNATRACE, and NEW_RELIC per project.
+
+    `oauth` fields:
+    - `client_auth_method` (CLIENT_SECRET or PRIVATE_KEY_JWT), `client_id`, and `token_endpoint` are required.
+    - `client_secret` (sensitive) is required for CLIENT_SECRET and rejected for PRIVATE_KEY_JWT.
+    - `scopes` and `token_request_params` are optional.
+    - For PRIVATE_KEY_JWT, register the `jwks_uri` returned in the `metric_integration` output with your identity provider.
+  EOT
+  type = object({
+    otel = optional(list(object({
+      metric_selection        = set(string)
+      aggregation_temporality = string
+      endpoint                = string
+      provider_type           = optional(string, "CUSTOM")
+      headers                 = optional(list(object({ name = string, value = string })))
+      oauth = optional(object({
+        client_auth_method   = string
+        client_id            = string
+        token_endpoint       = string
+        client_secret        = optional(string)
+        scopes               = optional(set(string))
+        token_request_params = optional(map(string))
+      }))
+    })), [])
+  })
+  default = null
+
+  # flatten(var.metric_integration[*].otel) is the otel list, or an empty list when
+  # metric_integration is null.
+  validation {
+    condition = alltrue([
+      for entry in flatten(var.metric_integration[*].otel) :
+      length(coalesce(entry.headers, [])) > 0 || entry.oauth != null
+    ])
+    error_message = "metric_integration.otel: each entry needs one authentication method, either headers or oauth."
+  }
+
+  validation {
+    condition = alltrue([
+      for entry in flatten(var.metric_integration[*].otel) :
+      length(coalesce(entry.headers, [])) == 0 || entry.oauth == null
+    ])
+    error_message = "metric_integration.otel: an entry cannot set both headers and oauth."
+  }
+}

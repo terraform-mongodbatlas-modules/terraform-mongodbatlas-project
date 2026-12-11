@@ -27,3 +27,8 @@ output "log_integration" {
   description = "Log integration IDs, types, and log types."
   value       = module.atlas_project.log_integration
 }
+
+output "metric_integration" {
+  description = "Metric integration IDs, integration types, provider types, and metric selections. Register the `jwks_uri` with your identity provider."
+  value       = module.atlas_project.metric_integration
+}

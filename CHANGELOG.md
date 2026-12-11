@@ -1,5 +1,18 @@
 ## (Unreleased)
 
+NOTES:
+
+* provider/mongodbatlas: Requires minimum version 2.20.0 for metric integration OAuth support ([#92](https://github.com/terraform-mongodbatlas-modules/terraform-mongodbatlas-project/pull/92))
+
+ENHANCEMENTS:
+
+* example/all_enabled: Adds a metric integration that authenticates with OAuth ([#92](https://github.com/terraform-mongodbatlas-modules/terraform-mongodbatlas-project/pull/92))
+* example/metric_integration_datadog: Demonstrates how to export Atlas metrics to Datadog through its OTLP metrics endpoint ([#92](https://github.com/terraform-mongodbatlas-modules/terraform-mongodbatlas-project/pull/92))
+* example/metric_integration_otel: Demonstrates how to export Atlas metrics to OTLP endpoints with header and OAuth authentication ([#92](https://github.com/terraform-mongodbatlas-modules/terraform-mongodbatlas-project/pull/92))
+* output/metric_integration: Adds metric integration IDs, integration types, provider types, metric selections, and JWKS URIs ([#92](https://github.com/terraform-mongodbatlas-modules/terraform-mongodbatlas-project/pull/92))
+* submodule/metric_integration: Adds metric integration submodule for exporting Atlas metrics to OpenTelemetry (OTLP) endpoints, such as Datadog, Dynatrace, New Relic, or your own OTel collector, via mongodbatlas_metric_integration ([#92](https://github.com/terraform-mongodbatlas-modules/terraform-mongodbatlas-project/pull/92))
+* variable/metric_integration: Adds metric integration support for exporting Atlas metrics to OpenTelemetry (OTLP) endpoints, such as Datadog, Dynatrace, New Relic, or your own OTel collector ([#92](https://github.com/terraform-mongodbatlas-modules/terraform-mongodbatlas-project/pull/92))
+
 ## 1.0.0 (October 28, 2026)
 
 BUG FIXES:

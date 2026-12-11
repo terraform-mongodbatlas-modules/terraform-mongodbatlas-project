@@ -33,3 +33,18 @@ variable "otel_auth_header" {
   description = "Authorization header value for the OTel collector."
   sensitive   = true
 }
+
+variable "metric_otel_endpoint" {
+  type        = string
+  description = "OTLP metrics endpoint URL that authenticates with OAuth 2.0 (e.g. https://otel-gateway.example.com/v1/metrics)."
+}
+
+variable "metric_oauth_token_endpoint" {
+  type        = string
+  description = "OAuth 2.0 token endpoint URL (e.g. https://idp.example.com/oauth2/token)."
+}
+
+variable "metric_oauth_client_id" {
+  type        = string
+  description = "OAuth 2.0 client ID registered with the token endpoint."
+}
