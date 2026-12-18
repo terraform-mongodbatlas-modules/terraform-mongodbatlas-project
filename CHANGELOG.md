@@ -1,5 +1,7 @@
 ## (Unreleased)
 
+## 1.1.0 (December 18, 2026)
+
 NOTES:
 
 * provider/mongodbatlas: Requires minimum version 2.20.0 for metric integration OAuth support ([#92](https://github.com/terraform-mongodbatlas-modules/terraform-mongodbatlas-project/pull/92))
