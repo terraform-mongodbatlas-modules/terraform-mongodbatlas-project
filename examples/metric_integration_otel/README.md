@@ -41,7 +41,6 @@ Copy and use this code to get started quickly:
 ```hcl
 module "atlas_project" {
   source  = "terraform-mongodbatlas-modules/project/mongodbatlas"
-  version = "v1.1.0"
 
   name   = var.project_name
   org_id = var.org_id
@@ -71,9 +70,9 @@ module "atlas_project" {
 ```
 
 **Additional files needed:**
-- [outputs.tf](https://github.com/terraform-mongodbatlas-modules/terraform-mongodbatlas-project/blob/v1.1.0/examples/metric_integration_otel/outputs.tf)
-- [variables.tf](https://github.com/terraform-mongodbatlas-modules/terraform-mongodbatlas-project/blob/v1.1.0/examples/metric_integration_otel/variables.tf)
-- [versions.tf](https://github.com/terraform-mongodbatlas-modules/terraform-mongodbatlas-project/blob/v1.1.0/examples/metric_integration_otel/versions.tf)
+- [outputs.tf](./outputs.tf)
+- [variables.tf](./variables.tf)
+- [versions.tf](./versions.tf)
 
 
 

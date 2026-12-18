@@ -10,6 +10,6 @@ terraform {
 
   provider_meta "mongodbatlas" {
     module_name    = "project"
-    module_version = "1.1.0"
+    module_version = "local"
   }
 }
